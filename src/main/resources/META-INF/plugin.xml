@@ -1,0 +1,310 @@
+<idea-plugin>
+    <id>com.randlezyu.configura-cm</id>
+    <name>Configura CM Language Support</name>
+    <version>1.0.0</version>
+    <vendor email="sanwuguan777@gmail.com">Randle_zyu</vendor>
+
+    <description><![CDATA[
+        <h2>Configura CM Language Support for IntelliJ IDEA</h2>
+        <p>Provides comprehensive support for the Configura CM programming language in IntelliJ IDEA.</p>
+        <h3>Features:</h3>
+        <ul>
+            <li><b>Syntax Highlighting</b> - Full syntax coloring for CM language including keywords, types, operators, strings, numbers, comments, and directives</li>
+            <li><b>Code Coloring Customization</b> - Configure colors in Settings &gt; Editor &gt; Color Scheme &gt; Configura CM</li>
+            <li><b>Navigation</b> - Ctrl+Click to jump to class/method/function/variable definitions; Ctrl+Alt+Shift+N for global symbol search</li>
+            <li><b>Compiler Integration</b> - Start, stop, and interact with the CM compiler process with highlighted output (error/warning/info)</li>
+            <li><b>Run/Compile Actions</b> - Run, load, and compile CM files and packages</li>
+            <li><b>Keyboard Shortcuts</b> - Shortcuts matching the VSCode extension</li>
+            <li><b>Bracket Matching</b> - Match {}, [], () pairs</li>
+            <li><b>Code Folding</b> - Fold block comments and doc comments</li>
+            <li><b>Comment/Uncomment</b> - Line (//) and block (/* */) comment toggling</li>
+            <li><b>Compiler Tool Window</b> - Dedicated output panel with interactive command input</li>
+        </ul>
+        <h3>Keyboard Shortcuts:</h3>
+        <ul>
+            <li><code>Alt+C Alt+O</code> - Start Compiler</li>
+            <li><code>Alt+C Alt+E</code> - Stop Compiler</li>
+            <li><code>Alt+C Alt+M</code> - Stop and Clean Compiler</li>
+            <li><code>Alt+C Alt+D</code> - Start CET Designer</li>
+            <li><code>Alt+C Alt+Q</code> - Resume From Error (quit)</li>
+            <li><code>Alt+C Alt+S</code> - Show Compiler Tool Window</li>
+            <li><code>Alt+C Alt+T</code> - Toggle PLN Tracing</li>
+            <li><code>Alt+C Alt+L</code> - Execute Current Line</li>
+            <li><code>Ctrl+Alt+P</code> - Run Current File</li>
+            <li><code>Ctrl+Alt+U</code> - Load Current Package</li>
+            <li><code>Ctrl+Alt+Y</code> - Load All Open Packages</li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>1.0.0</h3>
+        <ul>
+            <li>Initial release with syntax highlighting and compiler integration</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Language and File Type -->
+        <fileType
+                name="Configura CM"
+                implementationClass="com.configura.cm.lang.CmFileType"
+                fieldName="INSTANCE"
+                language="Configura CM"
+                extensions="cm"/>
+
+        <!-- Syntax Highlighting -->
+        <lang.syntaxHighlighterFactory
+                language="Configura CM"
+                implementationClass="com.configura.cm.highlight.CmSyntaxHighlighterFactory"/>
+
+        <!-- Color Settings Page -->
+        <colorSettingsPage
+                implementation="com.configura.cm.highlight.CmColorSettingsPage"/>
+
+        <!-- Bracket Matching -->
+        <lang.braceMatcher
+                language="Configura CM"
+                implementationClass="com.configura.cm.editor.CmBraceMatcher"/>
+
+        <!-- Comment Support -->
+        <lang.commenter
+                language="Configura CM"
+                implementationClass="com.configura.cm.editor.CmCommenter"/>
+
+        <!-- Code Folding -->
+        <lang.foldingBuilder
+                language="Configura CM"
+                implementationClass="com.configura.cm.editor.CmFoldingBuilder"/>
+
+        <!-- Settings -->
+        <applicationService
+                serviceImplementation="com.configura.cm.settings.CmSettings"/>
+        <applicationConfigurable
+                parentId="tools"
+                instance="com.configura.cm.settings.CmSettingsConfigurable"
+                id="com.configura.cm.settings"
+                displayName="Configura CM"/>
+
+        <!-- Compiler Service (project-level) -->
+        <projectService
+                serviceImplementation="com.configura.cm.compiler.CmCompilerService"/>
+
+        <!-- Compiler Tool Window -->
+        <toolWindow
+                id="CM Compiler"
+                anchor="bottom"
+                icon="/icons/cm_compiler.svg"
+                factoryClass="com.configura.cm.compiler.CmCompilerToolWindow"/>
+
+        <!-- ============ Navigation Support ============ -->
+
+        <!-- Minimal PSI infrastructure for navigation -->
+        <lang.parserDefinition
+                language="Configura CM"
+                implementationClass="com.configura.cm.lang.CmParserDefinition"/>
+
+        <!-- Symbol definition index (scans .cm files for definitions) -->
+        <fileBasedIndex
+                implementation="com.configura.cm.navigation.CmSymbolIndex"/>
+
+        <!-- Ctrl+Click / Ctrl+B go to declaration -->
+        <gotoDeclarationHandler
+                implementation="com.configura.cm.navigation.CmGotoDeclarationHandler"/>
+
+        <!-- Ctrl+Alt+Shift+N navigate to symbol -->
+        <gotoSymbolContributor
+                implementation="com.configura.cm.navigation.CmGotoSymbolContributor"/>
+
+        <!-- PsiReference contributor for Ctrl+Click navigation -->
+        <psi.referenceContributor
+                language="Configura CM"
+                implementation="com.configura.cm.navigation.CmReferenceContributor"/>
+    </extensions>
+
+    <actions>
+        <!-- CM Compiler Action Group -->
+        <group id="CmActions" text="Configura CM" description="CM language actions" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+
+            <action id="CmStartCompiler"
+                    class="com.configura.cm.actions.CmStartCompilerAction"
+                    text="Start Compiler"
+                    description="Start the CM compiler process">
+            </action>
+
+            <action id="CmExitCompiler"
+                    class="com.configura.cm.actions.CmExitCompilerAction"
+                    text="Stop Compiler"
+                    description="Stop the CM compiler process">
+            </action>
+
+            <action id="CmMakeClean"
+                    class="com.configura.cm.actions.CmMakeCleanAction"
+                    text="Stop and Clean Compiler"
+                    description="Stop and clean the CM compiler">
+            </action>
+
+            <separator/>
+
+            <action id="CmStartCetDesigner"
+                    class="com.configura.cm.actions.CmStartCetDesignerAction"
+                    text="Start CET Designer"
+                    description="Launch the CET Designer">
+            </action>
+
+            <separator/>
+
+            <action id="CmRunCurrentFile"
+                    class="com.configura.cm.actions.CmRunCurrentFileAction"
+                    text="Run Current File"
+                    description="Run code in the current CM file">
+            </action>
+
+            <action id="CmCompileAndRun"
+                    class="com.configura.cm.actions.CmCompileAndRunAction"
+                    text="Compile and Run"
+                    description="Compile and run the current CM file">
+            </action>
+
+            <action id="CmLoadCurrentPackage"
+                    class="com.configura.cm.actions.CmLoadCurrentPackageAction"
+                    text="Load Current Package"
+                    description="Load the current CM package">
+            </action>
+
+            <action id="CmLoadOpenPackages"
+                    class="com.configura.cm.actions.CmLoadOpenPackagesAction"
+                    text="Load All Open Packages"
+                    description="Load all open CM packages">
+            </action>
+
+            <action id="CmCompileAllBelow"
+                    class="com.configura.cm.actions.CmCompileAllBelowAction"
+                    text="Compile All Below"
+                    description="Compile all packages below current file">
+            </action>
+
+            <separator/>
+
+            <action id="CmExecuteSelection"
+                    class="com.configura.cm.actions.CmExecuteSelectionAction"
+                    text="Execute Selection"
+                    description="Execute selected code in REPL">
+            </action>
+
+            <action id="CmExecuteCurrentLine"
+                    class="com.configura.cm.actions.CmExecuteCurrentLineAction"
+                    text="Execute Current Line"
+                    description="Execute code on the current line">
+            </action>
+
+            <separator/>
+
+            <action id="CmCompilationSendQuit"
+                    class="com.configura.cm.actions.CmCompilationSendQuitAction"
+                    text="Resume From Error"
+                    description="Send quit() to resume from error state">
+            </action>
+
+            <action id="CmTogglePlnTracing"
+                    class="com.configura.cm.actions.CmTogglePlnTracingAction"
+                    text="Toggle PLN Tracing"
+                    description="Toggle PLN tracing on/off">
+            </action>
+
+            <action id="CmMakeSnapshot"
+                    class="com.configura.cm.actions.CmMakeSnapshotAction"
+                    text="Create Snapshot"
+                    description="Create a snapshot of the current compiler state">
+            </action>
+
+            <separator/>
+
+            <action id="CmShowCompiler"
+                    class="com.configura.cm.actions.CmShowCompilerInteractorAction"
+                    text="Show Compiler Window"
+                    description="Show the CM compiler tool window">
+            </action>
+        </group>
+
+        <!-- Keyboard Shortcuts -->
+        <!-- Alt+C Alt+O: Start Compiler -->
+        <action id="CmStartCompilerShortcut"
+                class="com.configura.cm.actions.CmStartCompilerAction"
+                text="Start CM Compiler">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt O"/>
+        </action>
+
+        <!-- Alt+C Alt+E: Stop Compiler -->
+        <action id="CmExitCompilerShortcut"
+                class="com.configura.cm.actions.CmExitCompilerAction"
+                text="Stop CM Compiler">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt E"/>
+        </action>
+
+        <!-- Alt+C Alt+M: Stop and Clean -->
+        <action id="CmMakeCleanShortcut"
+                class="com.configura.cm.actions.CmMakeCleanAction"
+                text="Stop and Clean CM Compiler">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt M"/>
+        </action>
+
+        <!-- Alt+C Alt+D: Start CET Designer -->
+        <action id="CmStartCetDesignerShortcut"
+                class="com.configura.cm.actions.CmStartCetDesignerAction"
+                text="Start CET Designer">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt D"/>
+        </action>
+
+        <!-- Alt+C Alt+Q: Resume From Error -->
+        <action id="CmCompilationSendQuitShortcut"
+                class="com.configura.cm.actions.CmCompilationSendQuitAction"
+                text="Resume From Error">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt Q"/>
+        </action>
+
+        <!-- Alt+C Alt+S: Show Compiler -->
+        <action id="CmShowCompilerShortcut"
+                class="com.configura.cm.actions.CmShowCompilerInteractorAction"
+                text="Show CM Compiler">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt S"/>
+        </action>
+
+        <!-- Alt+C Alt+T: Toggle PLN Tracing -->
+        <action id="CmTogglePlnTracingShortcut"
+                class="com.configura.cm.actions.CmTogglePlnTracingAction"
+                text="Toggle PLN Tracing">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt T"/>
+        </action>
+
+        <!-- Alt+C Alt+L: Execute Current Line -->
+        <action id="CmExecuteCurrentLineShortcut"
+                class="com.configura.cm.actions.CmExecuteCurrentLineAction"
+                text="Execute Current CM Line">
+            <keyboard-shortcut keymap="$default" first-keystroke="alt C" second-keystroke="alt L"/>
+        </action>
+
+        <!-- Ctrl+Alt+P: Run Current File -->
+        <action id="CmRunCurrentFileShortcut"
+                class="com.configura.cm.actions.CmRunCurrentFileAction"
+                text="Run CM File">
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt P"/>
+        </action>
+
+        <!-- Ctrl+Alt+U: Load Current Package -->
+        <action id="CmLoadCurrentPackageShortcut"
+                class="com.configura.cm.actions.CmLoadCurrentPackageAction"
+                text="Load Current CM Package">
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt U"/>
+        </action>
+
+        <!-- Ctrl+Alt+Y: Load All Open Packages -->
+        <action id="CmLoadOpenPackagesShortcut"
+                class="com.configura.cm.actions.CmLoadOpenPackagesAction"
+                text="Load All Open CM Packages">
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt Y"/>
+        </action>
+    </actions>
+</idea-plugin>
