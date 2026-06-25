@@ -21,9 +21,10 @@ java {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2024.1")
+        intellijIdeaCommunity("2022.1")
         bundledPlugin("com.intellij.java")
     }
+    compileOnly("org.jetbrains:annotations:24.0.0")
 }
 
 sourceSets {
@@ -44,10 +45,11 @@ tasks {
 
     compileJava {
         dependsOn(generateLexer)
+        options.encoding = "UTF-8"
     }
 
     patchPluginXml {
-        sinceBuild.set("241")
+        sinceBuild.set("221")
         untilBuild.set("261.*")
     }
 
