@@ -29,7 +29,7 @@ public class CmFoldingBuilder extends FoldingBuilderEx implements DumbAware {
     public FoldingDescriptor @NotNull [] buildFoldRegions(@NotNull PsiElement root, @NotNull Document document, boolean quick) {
         List<FoldingDescriptor> descriptors = new ArrayList<>();
         collectFoldRegions(root.getNode(), document, descriptors);
-        return descriptors.toArray(new FoldingDescriptor[0]);
+        return descriptors.toArray(FoldingDescriptor.EMPTY_ARRAY);
     }
 
     private void collectFoldRegions(@NotNull ASTNode node, @NotNull Document document, @NotNull List<FoldingDescriptor> descriptors) {

@@ -68,6 +68,19 @@ public class CmGotoDeclarationHandler implements GotoDeclarationHandler {
             return null;
         }
 
+        // Same-file targets first (consistent with CmReference ordering)
+        if (currentFile != null && targets.size() > 1) {
+            final VirtualFile cf = currentFile;
+            targets.sort((a, b) -> Boolean.compare(!isInFile(a, cf), !isInFile(b, cf)));
+        }
+
         return targets.toArray(PsiElement.EMPTY_ARRAY);
+    }
+
+    private static boolean isInFile(@Nullable PsiElement element, @Nullable VirtualFile file) {
+        if (element == null || file == null || element.getContainingFile() == null) {
+            return false;
+        }
+        return file.equals(element.getContainingFile().getVirtualFile());
     }
 }

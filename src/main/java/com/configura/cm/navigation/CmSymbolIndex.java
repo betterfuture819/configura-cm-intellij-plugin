@@ -106,8 +106,9 @@ public class CmSymbolIndex extends FileBasedIndexExtension<String, List<CmSymbol
                     // 3) Type-based function/method definitions:
                     //    extend public double effectiveLeftExtensionLength() {
                     //    public MhBehavior customGfxBehaviors() {
+                    //    MhBehavior[] customGfxBehaviors() {   (array return type)
                     //    double calculate() {
-                    //    Pattern: [TYPE_IDENTIFIER | BUILTIN_TYPE] IDENTIFIER_TOKEN (
+                    //    Pattern: [TYPE_IDENTIFIER | BUILTIN_TYPE] [ '[' ']' ] IDENTIFIER_TOKEN (
                     if (tok.type == CmTypes.IDENTIFIER_TOKEN) {
                         int nextIdx = skipWhitespace(tokens, i + 1);
                         if (nextIdx < tokens.size() &&
@@ -116,6 +117,16 @@ public class CmSymbolIndex extends FileBasedIndexExtension<String, List<CmSymbol
                             int prevIdx = skipWhitespaceBackward(tokens, i - 1);
                             if (prevIdx >= 0) {
                                 IElementType prevType = tokens.get(prevIdx).type;
+                                // Array return type: walk back over "[]" to the element type
+                                if (prevType == CmTypes.RBRACKET) {
+                                    int lbIdx = skipWhitespaceBackward(tokens, prevIdx - 1);
+                                    if (lbIdx >= 0 && tokens.get(lbIdx).type == CmTypes.LBRACKET) {
+                                        int typeIdx = skipWhitespaceBackward(tokens, lbIdx - 1);
+                                        if (typeIdx >= 0) {
+                                            prevType = tokens.get(typeIdx).type;
+                                        }
+                                    }
+                                }
                                 if (prevType == CmTypes.TYPE_IDENTIFIER ||
                                     prevType == CmTypes.BUILTIN_TYPE) {
                                     addSymbol(result, tok.text,
@@ -192,7 +203,7 @@ public class CmSymbolIndex extends FileBasedIndexExtension<String, List<CmSymbol
 
     @Override
     public int getVersion() {
-        return 4; // Added type-based function/method detection
+        return 5; // Added array return type detection (Type[] name())
     }
 
     @Override

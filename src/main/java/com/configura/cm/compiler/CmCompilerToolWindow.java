@@ -3,6 +3,7 @@ package com.configura.cm.compiler;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowFactory;
 import com.intellij.ui.content.Content;
@@ -67,6 +68,9 @@ public class CmCompilerToolWindow implements ToolWindowFactory, DumbAware {
         CmCompilerToolWindow instance = new CmCompilerToolWindow();
         INSTANCES.put(project, instance);
         instance.initUI(project);
+
+        // Avoid leaking the Project: remove the instance when the tool window is disposed
+        Disposer.register(toolWindow.getDisposable(), () -> INSTANCES.remove(project, instance));
 
         ContentFactory contentFactory = ContentFactory.getInstance();
         Content content = contentFactory.createContent(instance.mainPanel, "Compiler Output", false);

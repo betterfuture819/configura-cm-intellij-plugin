@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.randlezyu"
-version = "1.0.0"
+version = "1.0.1"
 
 repositories {
     mavenCentral()
@@ -21,7 +21,7 @@ java {
 
 dependencies {
     intellijPlatform {
-        intellijIdeaCommunity("2022.1")
+        intellijIdeaCommunity("2024.1")
         bundledPlugin("com.intellij.java")
     }
     compileOnly("org.jetbrains:annotations:24.0.0")
@@ -49,8 +49,10 @@ tasks {
     }
 
     patchPluginXml {
-        sinceBuild.set("221")
-        untilBuild.set("261.*")
+        // 222 = 2022.2, first version bundling JBR 17 (plugin is compiled for Java 17)
+        sinceBuild.set("222")
+        // No upper bound — stay compatible with future IDE versions
+        untilBuild.set(provider { null })
     }
 
     buildSearchableOptions {
